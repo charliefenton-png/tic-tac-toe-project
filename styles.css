@@ -1,13 +1,22 @@
+html {
+  display: flex;
+  justify-content: center;
+  background-color: black;
+  color: aliceblue;
+  font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+}
+
+
 .board {
   display: grid;
   height: 500px;
   width: 500px;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  border: 1px solid black;
+  border: 1px solid rgb(34, 7, 155);
   gap: 2px;
   padding: 2px;
-  background-color: yellow;
+  background-color: rgb(114, 46, 239);
 }
 
 .cell {
@@ -17,6 +26,6 @@
   text-align: center;
   font-size: 2rem;
   border: 1px solid grey;
-  background: lightyellow;
+  background: rgb(246, 159, 182);
   cursor: pointer;
 }
