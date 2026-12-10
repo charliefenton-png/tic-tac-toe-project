@@ -12,16 +12,7 @@ function Gameboard() {
 
   const getBoard = () => board;
 
-  const dropToken = (column, player) => {
-    const availableCells = board
-      .filter((row) => row[column].getValue() === "")
-      .map((row) => row[column]);
 
-    if (!availableCells.length) return;
-
-    const lowestRow = availableCells.length - 1;
-    board[lowestRow][column].addToken(player);
-  };
 
   const printBoard = () => {
     const boardWithCellValues = board.map((row) =>
@@ -30,8 +21,17 @@ function Gameboard() {
     console.log(boardWithCellValues);
   };
 
-  return { getBoard, dropToken, printBoard };
-}
+const placeToken = (row, column, player) => {
+  // Only place the token if the cell is empty
+  if (board[row][column].getValue() !== "") return false;
+
+  board[row][column].addToken(player);
+  return true;
+};
+
+return { getBoard, placeToken, printBoard };
+
+};
 
 function Cell() {
   let value = "";
@@ -77,18 +77,19 @@ function GameController(
     console.log(`${getActivePlayer().name}'s turn.`);
   };
 
-  const playRound = (column) => {
-    console.log(
-      `Dropping ${getActivePlayer().name}'s token into column ${column}...`
-    );
-    board.dropToken(column, getActivePlayer().token);
+const playRound = (row, column) => {
+  console.log(
+    `Placing ${getActivePlayer().name}'s token at row ${row}, column ${column}...`
+  );
 
-    /*  This is where we would check for a winner and handle that logic,
-          such as a win message. */
+  const moveMade = board.placeToken(row, column, getActivePlayer().token);
+  if (!moveMade) return; // cell was taken, same player tries again
 
-    switchPlayerTurn();
-    printNewRound();
-  };
+  /* check for a winner here */
+
+  switchPlayerTurn();
+  printNewRound();
+};
 
   printNewRound();
 
@@ -116,29 +117,26 @@ function ScreenController() {
     playerTurnDiv.textContent = `${activePlayer.name}'s turn...`;
 
     // Render board squares
-    board.forEach((row) => {
-      row.forEach((cell, index) => {
-        // Anything clickable should be a button!!
-        const cellButton = document.createElement("button");
-        cellButton.classList.add("cell");
-        // Create a data attribute to identify the column
-        // This makes it easier to pass into our `playRound` function
-        cellButton.dataset.column = index;
-        cellButton.textContent = cell.getValue();
-        boardDiv.appendChild(cellButton);
-      });
-    });
+   board.forEach((row, rowIndex) => {
+  row.forEach((cell, columnIndex) => {
+    const cellButton = document.createElement("button");
+    cellButton.classList.add("cell");
+    cellButton.dataset.row = rowIndex;
+    cellButton.dataset.column = columnIndex;
+    cellButton.textContent = cell.getValue();
+    boardDiv.appendChild(cellButton);
+  });
+});
   };
 
-  // Add event listener for the board
-  function clickHandlerBoard(e) {
-    const selectedColumn = e.target.dataset.column;
-    // Make sure I've clicked a column and not the gaps in between
-    if (!selectedColumn) return;
+function clickHandlerBoard(e) {
+  const selectedRow = e.target.dataset.row;
+  const selectedColumn = e.target.dataset.column;
+  if (selectedRow === undefined || selectedColumn === undefined) return;
 
-    game.playRound(selectedColumn);
-    updateScreen();
-  }
+  game.playRound(selectedRow, selectedColumn);
+  updateScreen();
+}
   boardDiv.addEventListener("click", clickHandlerBoard);
 
   // Initial render
