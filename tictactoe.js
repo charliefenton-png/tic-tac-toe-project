@@ -84,6 +84,8 @@ const playRound = (row, column) => {
 
   const moveMade = board.placeToken(row, column, getActivePlayer().token);
   if (!moveMade) return; // cell was taken, same player tries again
+  
+
 
   /* check for a winner here */
 
