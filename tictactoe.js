@@ -186,7 +186,10 @@ function clickHandlerBoard(e) {
 
 ScreenController();
 
-
+const restartButton = document.querySelector('.restart').addEventListener('click', function(){
+  window.location.reload();
+  return false;
+});
 
 /* The .flat() call turns the 3x3 grid into one array of 9 cells, 
 which is why your 0-8 winCombos now line up with it. Once this works,
